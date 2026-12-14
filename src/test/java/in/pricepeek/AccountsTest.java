@@ -91,4 +91,17 @@ class AccountsTest {
         assertThrows(ResponseStatusException.class, () -> accounts.login(user,request));
         assertTrue(accounts.login(new Accounts.Credentials(profile.email(),"new-test-only-password"),request).admin());
     }
+
+    @Test void configuredAdminOnlyCreatedOnFreshAccount() {
+        String email = "ownerfixture@gmail.com";
+        String password = java.util.UUID.randomUUID().toString();
+        accounts.initializeAdmin(email, password);
+        accounts.initializeAdmin(email, java.util.UUID.randomUUID().toString());
+        assertTrue(accounts.login(new Accounts.Credentials(email,password),new MockHttpServletRequest()).admin());
+        String shopper = "ordinaryfixture@gmail.com";
+        accounts.register(new Accounts.Credentials(shopper,password));
+        assertThrows(IllegalStateException.class, () -> accounts.initializeAdmin(shopper,password));
+        assertFalse(accounts.login(new Accounts.Credentials(shopper,password),new MockHttpServletRequest()).admin());
+        assertThrows(IllegalStateException.class, () -> accounts.initializeAdmin(email,null));
+    }
 }

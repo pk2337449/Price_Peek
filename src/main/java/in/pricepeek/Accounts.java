@@ -134,4 +134,23 @@ class Accounts {
                   (SELECT price FROM history WHERE product_id=? AND store=stores.name ORDER BY id DESC LIMIT 1)
                 """,change.productId(), change.price(),change.store(),change.price(),change.productId());
     }
+
+    @jakarta.annotation.PostConstruct
+    void configureAdmin() {
+        initializeAdmin(System.getenv("PRICEPEEK_ADMIN_EMAIL"), System.getenv("PRICEPEEK_ADMIN_PASSWORD"));
+    }
+
+    void initializeAdmin(String email, String password) {
+        if (email == null && password == null) return;
+        String name = new Credentials(email, password).normalized();
+        if (!validEmail(name) || !validPassword(password) || !password.equals(password.strip()))
+            throw new IllegalStateException("Check PRICEPEEK_ADMIN_EMAIL and PRICEPEEK_ADMIN_PASSWORD");
+        // Never grant privileges to a pre-existing shopper or overwrite a password reset.
+        db.update("""
+            INSERT INTO accounts(username,password_hash,admin) VALUES(?,?,1)
+            ON CONFLICT(username) DO NOTHING
+            """, name, encoder.encode(password));
+        if (!Boolean.TRUE.equals(db.queryForObject("SELECT admin FROM accounts WHERE username=?", Boolean.class, name)))
+            throw new IllegalStateException("Configured admin address belongs to a shopper");
+    }
 }
