@@ -47,7 +47,7 @@ async function searchLive(wish=null){
   savedLabel()
   $('#livePage').hidden=false
   $('#discovery').hidden=true
-  $('#liveTitle').textContent=wish?[wish.model,wish.variant].filter(Boolean).join(' · '):'Live prices for “'+query+'”'
+  $('#liveTitle').textContent=wish?[listingText(wish.model),wish.variant].filter(Boolean).join(' · '):'Live prices for “'+query+'”'
   liveStatus.textContent='Finding products across Indian stores…'
   cards.replaceChildren()
   listings.clear()
@@ -122,7 +122,7 @@ $('#moreStores').onclick=async()=>{
   if(!entry)return
   $('#moreStores').disabled=true
   more.disabled=true
-  liveStatus.textContent='Checking more stores for '+entry.data.title+'…'
+  liveStatus.textContent='Checking more stores for '+listingText(entry.data.title)+'…'
   try{
     const data=await liveRequest('compare/'+entry.choice.id+'/stores/'+(entry.data.page+1),{})
     if(current!==generation)return
@@ -146,7 +146,7 @@ async function loadBatch(){
     for(let i=0;i<4 && queue.length;i++){
       if(i>=2 && cards.querySelector('article'))break
       const choice=queue[0]
-      liveStatus.textContent='Comparing store prices for '+choice.title+'…'
+      liveStatus.textContent='Comparing store prices for '+listingText(choice.title)+'…'
       const data=await liveRequest('compare/'+choice.id,{})
       if(current!==generation)return
       queue.shift()
@@ -204,13 +204,13 @@ function renderCard(card,choice,data,group){
   card.toggleAttribute('data-single',offers.length===1)
   card.dataset.total=best.confirmStock?'Infinity':best.total??'Infinity'
   card.innerHTML='<div class="livePlaceholder">₹</div><div><span class="tag">Checked · '+esc(checked)+'</span>'+
-    '<h3>'+esc(data.title)+'</h3><small>'+esc(labelParts.join(' · '))+'</small>'+
+    '<h3>'+esc(listingText(data.title))+'</h3><small>'+esc(labelParts.join(' · '))+'</small>'+
     '<small class="bestLabel">'+label+'</small><strong>'+money(best.total??best.price)+'</strong><small>at '+esc(best.store)+'</small></div>'+
     '<div class="prices"></div><button></button>'
   if(choice.thumbnail && (fields.Colour || !/buds|earphone/i.test(data.title))){
     const image=new Image()
     image.referrerPolicy='no-referrer'
-    image.alt=data.title
+    image.alt=listingText(data.title)
     image.onload=()=>card.querySelector('.livePlaceholder')?.replaceWith(image)
     image.src=choice.thumbnail
   }
@@ -246,7 +246,7 @@ function details(card,choice,data,group){
   }
   const results=$('#liveResults')
   results.replaceChildren()
-  $('#detailStatus').textContent=data.title+' · '+(group.variant||'Variant unspecified')+' · Checked '+new Date(data.checked).toLocaleString('en-IN')
+  $('#detailStatus').textContent=listingText(data.title)+' · '+(group.variant||'Variant unspecified')+' · Checked '+new Date(data.checked).toLocaleString('en-IN')
   for(const known of [true,false]){
     const rows=group.offers.filter(o=>(o.total!==null)===known)
     if(!rows.length)continue
@@ -255,8 +255,8 @@ function details(card,choice,data,group){
       const badge=o.confirmStock?' · Check stock':known&&rows.filter(r=>!r.confirmStock).length>1&&o.total===rows[0].total?' · Lowest listed total':''
       results.insertAdjacentHTML('beforeend',
         '<div class="listing"><div class="row"><b>'+esc(o.store)+badge+'</b><strong>'+money(o.total??o.price)+'</strong></div>'+
-        '<p>'+esc(o.title)+'</p><p>Item '+money(o.price)+' · Delivery '+(o.shipping===null?'not listed':money(o.shipping))+
-        (o.discount?' · Advertised discount '+esc(o.discount):'')+'</p>'+
+        '<p>'+esc(listingText(o.title))+'</p><p>Item '+money(o.price)+' · Delivery '+(o.shipping===null?'not listed':money(o.shipping))+
+        (listingText(o.discount,'')?' · Advertised discount '+esc(listingText(o.discount)):'')+'</p>'+
         '<a target="_blank" rel="noopener noreferrer" href="'+esc(o.link)+'">View listing ↗</a></div>')
     }
   }
@@ -350,7 +350,7 @@ function updateVariants(){
       'No matching combination. Clear filters to see available variants.'
     for(const [title,byVariant] of models){
       const heading=document.createElement('h4')
-      heading.textContent=title
+      heading.textContent=listingText(title)
       output.append(heading)
       const rows=[...byVariant.values()].sort(comparePrice)
       const selected=rows.find(e=>selectedVariants.get(title)===e.variant)||rows[0]

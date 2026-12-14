@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const vm=require('node:vm')
+const format=vm.runInNewContext(fs.readFileSync(__dirname+'/../../main/resources/static/listingText.js','utf8')+'\nlistingText')
+assert.equal(format('Motorola Moto g37 Power 5G पैनटोन नॉटिकल ब्लू स्टोरेज 6.67-इंच HD+ 120Hz डिस्प्ले 50MP कैमरा 7000mAh बैटरी'),
+  'Motorola Moto g37 Power 5G Pantone Nautical Blue Storage 6.67-inch HD+ 120Hz Display 50MP Camera 7000mAh Battery')
+assert.equal(format('Moto G37 अज्ञात ८GB'),'Moto G37 8GB')
+assert.equal(format('अज्ञात'),'Product')
+assert.equal(format('iPhone 15 (128GB) – Black'),'iPhone 15 (128GB) – Black')
+assert.equal(format('१०% छूट'),'10% off')

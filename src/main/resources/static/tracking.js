@@ -96,7 +96,7 @@ const tracking = (()=>{
       const hits=alerts.filter(reached)
       if(banner){
         banner.hidden=!hits.length
-        banner.textContent=hits.length===1?'Target reached for '+hits[0].model+' · '+rupees(hits[0].latest.paise)+' at '+hits[0].latest.store+' · View alert →':hits.length+' price targets reached · View alerts →'
+        banner.textContent=hits.length===1?'Target reached for '+listingText(hits[0].model)+' · '+rupees(hits[0].latest.paise)+' at '+hits[0].latest.store+' · View alert →':hits.length+' price targets reached · View alerts →'
       }
       if(!list)return
       list.replaceChildren()
@@ -104,7 +104,7 @@ const tracking = (()=>{
       if(!alerts.length)list.append(el('p','Open a store comparison and set a target price to track a variant.'))
       for(const a of alerts){
         const row=el('div','','alertRow')
-        row.append(el('h3',a.model),el('small',a.variant||'Variant unspecified'),
+        row.append(el('h3',listingText(a.model)),el('small',a.variant||'Variant unspecified'),
           el('p',(reached(a)?'Target reached · ':'Last checked · ')+rupees(a.latest.paise)+' at '+a.latest.store+' · '+date(a.latest.checked),reached(a)?'hit':''),
           editor(a.model,a.variant,a,refresh))
         list.append(row)
@@ -188,7 +188,7 @@ const tracking = (()=>{
         }
         actions.append(compare,remove,status)
         const point=item.latest
-        row.append(el('h3',item.model),el('small',item.variant||'Variant unspecified'),
+        row.append(el('h3',listingText(item.model)),el('small',item.variant||'Variant unspecified'),
           el('p',point?'Last recorded · '+rupees(point.paise)+' at '+point.store+' · '+date(point.checked):'No estimated total recorded yet.'),actions)
         list.append(row)
       }
