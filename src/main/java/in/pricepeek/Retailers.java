@@ -46,6 +46,10 @@ final class Retailers {
         return name.equals(key(store.name())) || name.equals(key(store.domain())) || store.aliases().contains(name);
     }
 
+    static String nameOf(String seller) {
+        return STORES.stream().filter(store->accepts(store,key(seller))).map(Store::name).findFirst().orElse("");
+    }
+
     static boolean recognized(String seller) {
         return STORES.stream().anyMatch(store->accepts(store,key(seller)));
     }

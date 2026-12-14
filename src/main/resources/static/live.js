@@ -33,7 +33,7 @@ async function liveRequest(path,data){
 }
 
 let wishFilter=null
-async function searchLive(wish=null){
+async function searchLive(wish=null,fresh=false){
   const query=input.value.trim().replace(/\bi\s*phon(?:e)?\s*(?=\d)/i,'iPhone ')
   input.value=query
   showingSaved=false
@@ -51,6 +51,8 @@ async function searchLive(wish=null){
   liveStatus.textContent='Finding products across Indian stores…'
   cards.replaceChildren()
   listings.clear()
+  checkedStores.clear()
+  $('#coverage').hidden=true
   selectedVariants.clear()
   $('#moreStores').hidden=true
   $('#variantPanel').hidden=true
@@ -58,10 +60,10 @@ async function searchLive(wish=null){
   more.hidden=true
   $('main').scrollIntoView({behavior:'smooth'})
   try {
-    const choices=await liveRequest('search',{query,fresh:true})
+    const choices=await liveRequest('search',{query,fresh})
     if(current!==generation)return
     queue=choices.slice()
-    await loadBatch()
+    await loadBatch(true,fresh)
   }catch(error){if(current===generation)liveStatus.textContent=error.message}
 }
 
@@ -112,6 +114,7 @@ function rebuildCards(){
 }
 
 function showStoreButton(){
+  renderCoverage()
   const button=$('#moreStores')
   button.hidden=![...listings.values()].some(entry=>entry.data.moreStores)
   button.disabled=false
@@ -120,6 +123,7 @@ $('#moreStores').onclick=async()=>{
   const current=generation
   const entry=[...listings.values()].find(e=>e.data.moreStores)
   if(!entry)return
+  $('#coverage').hidden=true
   $('#moreStores').disabled=true
   more.disabled=true
   liveStatus.textContent='Checking more stores for '+listingText(entry.data.title)+'…'
@@ -129,18 +133,18 @@ $('#moreStores').onclick=async()=>{
     const count=data.offers.length-entry.data.offers.length
     listings.set(entry.choice.id,{choice:entry.choice,data})
     rebuildCards()
-    if(!cards.children.length)storeLinks(cards,input.value,[])
+
     liveStatus.textContent=count>0?'Additional store listings loaded.':'No additional matching offers on this page.'
   }catch(error){if(current===generation)liveStatus.textContent=error.message}
   finally{if(current===generation){showStoreButton();more.disabled=false}}
 }
 
-async function loadBatch(){
+async function loadBatch(initial=false,fresh=false){
   const current=generation
   more.hidden=true
+  $('#coverage').hidden=true
   more.disabled=false
   $('#moreStores').hidden=true
-  cards.querySelector(':scope > .otherStores')?.remove()
   try{
     // Allow two extra lookups only when the initial listings produced no eligible offers.
     for(let i=0;i<4 && queue.length;i++){
@@ -154,7 +158,21 @@ async function loadBatch(){
       rebuildCards()
       if(cards.querySelector('article:not([data-single])') && new Set([...cards.children].map(c=>variantFields(c.variantInfo.variant).Colour).filter(Boolean)).size>1)break
     }
-    if(!cards.children.length)storeLinks(cards,input.value,[])
+
+    if(initial && !cards.querySelector('article:not([data-single])')){
+      const pending=[...listings.values()].find(e=>e.data.moreStores)
+      if(pending){
+        liveStatus.textContent='Checking another page of store offers…'
+        const data=await liveRequest('compare/'+pending.choice.id+'/stores/'+(pending.data.page+1),{})
+        if(current!==generation)return
+        listings.set(pending.choice.id,{choice:pending.choice,data})
+        rebuildCards()
+      }else{
+        const target=stores.find(([name])=>!offersFor(name).length)
+        if(target)await checkStore(target[0],current,fresh)
+        if(current!==generation)return
+      }
+    }
     liveStatus.textContent=cards.querySelector('article')?
       'Lowest estimated totals first. Prices come from shopping listings and may vary by PIN code or offer. Confirm the final price at the store.':
       wishFilter?'No exact match for your saved variant yet. '+(queue.length?'Compare more listings to keep checking.':'Submit the search again to see other variants.'):
@@ -167,19 +185,80 @@ async function loadBatch(){
   }
 }
 
-function storeLinks(container,query,offers){
-  const stores=[
+const stores=[
     ['Amazon','https://www.amazon.in/s?k='],
     ['Flipkart','https://www.flipkart.com/search?q='],
     ['Myntra','https://www.myntra.com/'],
     ['Croma','https://www.croma.com/searchB?q='],
     ['Reliance Digital','https://www.reliancedigital.in/search?q=']
   ]
+const checkedStores=new Map()
+const offersFor=name=>[...listings.values()].flatMap(e=>e.data.offers).filter(o=>o.store===name)
+$('#refreshPrices').onclick=()=>searchLive(wishFilter,true)
+
+async function checkStore(store,current,fresh=false){
+  liveStatus.textContent='Looking for '+store+' listings…'
+  const results=await liveRequest('search',{query:input.value.trim(),store,fresh})
+  if(current!==generation)return
+  const choice=results.find(c=>!listings.has(c.id))
+  if(choice){
+    const data=await liveRequest('compare/'+choice.id,{})
+    if(current!==generation)return
+    queue=queue.filter(c=>c.id!==choice.id)
+    listings.set(choice.id,{choice,data})
+    rebuildCards()
+  }
+  checkedStores.set(store,choice?'No eligible offer in the listing checked':
+    results.length?'Matching listings already checked':'No matching retailer listing returned')
+}
+
+function renderCoverage(){
+  const rows=$('#coverageRows')
+  rows.replaceChildren()
+  $('#coverage').hidden=false
+  for(const [name,prefix] of stores){
+    const row=document.createElement('div')
+    const label=document.createElement('b')
+    label.textContent=name
+    const status=document.createElement('span')
+    const found=offersFor(name).length
+    const reason=[...listings.values()].map(e=>e.data.exclusions?.[name]).find(Boolean)
+    status.textContent=found?'Price found · See matching variants':reason?'Listing excluded · '+reason:
+      checkedStores.get(name)||'No price in results checked so far'
+    const link=document.createElement('a')
+    link.href=prefix+encodeURIComponent(name==='Myntra'?input.value.split(' ').join('-'):input.value)
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.textContent='Visit store ↗'
+    row.append(label,status)
+    if(!checkedStores.has(name)){
+      const button=document.createElement('button')
+      button.textContent='Check '+name
+      button.onclick=async()=>{
+        const current=generation
+        $('#coverage').hidden=true
+        more.disabled=true
+        $('#moreStores').disabled=true
+        try{
+          await checkStore(name,current)
+          if(current===generation)liveStatus.textContent=offersFor(name).length?
+            name+' prices available. Check the variant below.':'No matching '+name+' price found. See store coverage for details.'
+        }catch(error){if(current===generation)liveStatus.textContent=error.message}
+        finally{if(current===generation){more.disabled=false;more.hidden=!queue.length;showStoreButton()}}
+      }
+      row.append(button)
+    }
+    row.append(link)
+    rows.append(row)
+  }
+}
+
+function storeLinks(container,query,offers){
   const missing=stores.filter(([name])=>!offers.some(o=>o.store.toLowerCase().includes(name.toLowerCase())))
   if(!missing.length)return
   const block=document.createElement('div')
   block.className='otherStores'
-  block.innerHTML='<small>No matching price returned · Search directly</small>'
+  block.innerHTML='<small>Explore other stores · No price for this variant yet</small>'
   for(const [name,prefix] of missing){
     const a=document.createElement('a')
     a.href=prefix+encodeURIComponent(name==='Myntra'?query.split(' ').join('-'):query)
@@ -230,7 +309,7 @@ function renderCard(card,choice,data,group){
     prices.append(link)
   }
   if(gap>0)prices.insertAdjacentHTML('beforeend','<p class="savings">Save up to '+money(gap)+' compared with the highest estimated total</p>')
-  storeLinks(prices,data.title+' '+variant.replaceAll(' · ',' '),offers)
+
   const button=card.querySelector('button')
   button.textContent=offers.length===1?'View offer & price history →':'Compare '+offers.length+' stores & track price →'
   button.onclick=()=>details(card,choice,data,group)
@@ -280,7 +359,7 @@ function details(card,choice,data,group){
 }
 let activeCard
 
-more.onclick=loadBatch
+more.onclick=()=>loadBatch()
 $('#closeLive').onclick=()=>liveDialog.close()
 liveDialog.onclose=()=>{clearTimeout(refreshTimer);activeCard=null}
 

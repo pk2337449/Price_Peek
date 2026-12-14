@@ -242,4 +242,51 @@ class LivePricesTest {
         assertTrue(service.search(Map.of("query","oneplus 13r refurbished")).stream()
                 .anyMatch(choice->choice.title().equals("OnePlus 13R Refurbished")));
     }
+
+    @Test void motoVariantsStaySeparate() {
+        assertEquals("Moto G37 Power",ProductModel.canonical("Motorola Moto G37 Power 5G 8GB 128GB Blue"));
+        assertEquals("Moto G37 Power",ProductModel.canonical("Motorola G37 Power Black"));
+        assertTrue(ProductModel.matchesQuery("moto g37","Motorola G37 Power 5G"));
+        assertFalse(ProductModel.matches("Moto G37","Moto G37 Power"));
+        assertFalse(ProductModel.matchesQuery("Moto G37","Case for Moto G37"));
+        assertFalse(ProductModel.matchesQuery("Moto G37","Moto G35"));
+    }
+
+    @Test void targetedSearchIsCachedAndReportsRejectedStores() throws Exception {
+        var shopping=mapper.readTree("""
+          {"shopping_results":[
+          {"source":"Flipkart","title":"Moto G37","immersive_product_page_token":"other"},
+          {"source":"Amazon.in","title":"Motorola G37","immersive_product_page_token":"same"},
+          {"source":"Amazon","title":"Moto G37","immersive_product_page_token":"same"}]}
+          """);
+        var product=mapper.readTree("""
+          {"product_results":{"title":"Moto G37","stores":[
+          {"name":"Amazon","title":"Moto G37 128GB","price":"₹12000","link":"https://amazon.in/a"},
+          {"name":"Croma","title":"Moto G37 128GB","in_stock":false},
+          {"name":"Myntra","title":"Moto G37 64GB"}]}}
+          """);
+        var provider=new ShoppingProvider(mapper){
+            int calls;
+            @Override JsonNode fetchPage(String engine,String param,String value,String cursor){
+                calls++;
+                if(engine.equals("google_shopping")){
+                    assertEquals("Moto G37 128GB Amazon",value);
+                    return shopping;
+                }
+                assertEquals("same",value);
+                return product;
+            }
+        };
+        var service=new LivePrices(provider);
+        var request=Map.of("query","Moto G37 128GB","store","Amazon");
+        var choices=service.search(request);
+        assertEquals(1,choices.size());
+        assertEquals(choices,service.search(request));
+        var result=service.compare(choices.get(0).id());
+        assertEquals(1,result.offers().size());
+        assertEquals("Out of stock",result.exclusions().get("Croma"));
+        assertTrue(result.exclusions().get("Myntra").contains("Variant"));
+        assertEquals(2,provider.calls);
+        assertThrows(ResponseStatusException.class,()->service.search(Map.of("query","Moto","store","Unknown")));
+    }
 }

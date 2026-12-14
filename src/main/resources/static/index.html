@@ -93,6 +93,14 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #eda
 #liveCards button{margin-top:auto}
 #liveCards .tag{font-size:11px;background:#dff7c0;color:#18513b;padding:4px 8px;border-radius:8px;font-weight:bold}
 #liveStatus,#detailStatus{line-height:1.5}
+#coverage{margin:1rem 0;padding:1rem;border:1px solid #809a902f;border-radius:16px}
+#coverageTools{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+#coverageTools strong{margin-right:auto}
+#coverageRows>div{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:.65rem 0;border-top:1px solid #809a9044}
+#coverageRows span{flex:1;min-width:145px;font-size:.88rem}
+#coverageRows b{min-width:145px}
+#coverageRows a{color:inherit;text-decoration:underline}
+#coverageRows button{padding:.45rem .8rem}
 #moreLive{margin:auto;display:block}
 #discovery{padding-top:18px;overflow-wrap:anywhere}
 #discovery h3{margin-bottom:16px}
@@ -154,6 +162,11 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #eda
 <details><summary style="cursor:pointer;color:var(--mint,#00584f);font-weight:600">Which stores are included?</summary>
 <p>Amazon India, Flipkart, Myntra, Croma, Reliance Digital, Vijay Sales, JioMart, Zepto, BigBasket, AJIO and Tata CLiQ. We also include matching brand stores for OnePlus, Apple, Samsung, Nike, Puma and Adidas.</p>
 <p>PricePeek checks the retailer name and website. Marketplace sellers and product authenticity are not independently verified.</p></details>
+<div id="coverage" hidden>
+<div id="coverageTools"><strong>Store coverage</strong><button id="refreshPrices">Refresh prices</button></div>
+<p><small>Across all variants · Results are reused for up to 5 minutes. Check a store to search Google Shopping for that retailer. Each check uses up to two API requests.</small></p>
+<div id="coverageRows"></div>
+</div>
 <div id="variantPanel" hidden>
 <div class="row"><h3>Lowest price by variant</h3><button id="clearVariants">Clear filters</button></div>
 <div id="variantFilters"></div>
@@ -209,4 +222,4 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #eda
 <div id="liveResults"></div>
 <div id="reviews"></div>
 </dialog>
-<script src="/listingText.js"></script><script src="/tracking.js?v=3"></script><script src="/shop.js?v=9"></script><script src="/reviews.js"></script><script src="/live.js?v=17"></script></html>
+<script src="/listingText.js"></script><script src="/tracking.js?v=3"></script><script src="/shop.js?v=9"></script><script src="/reviews.js"></script><script src="/live.js?v=18"></script></html>

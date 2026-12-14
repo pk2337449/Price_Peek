@@ -65,7 +65,9 @@ discounts are shown without deducting them again. Unknown totals appear
 separately. Coverage depends on the provider. Raw live listings stay in memory. Selected price observations are stored separately
 and never overwrite the demo catalog or its history.
 
-Submitting a search requests fresh results. A comparison for the same listing ID can be cached for five minutes. When the provider
+Searches and comparisons can be reused for five minutes. Refresh prices starts a new search. Up to 24 listings are available per query.
+If no variant has multiple stores, the initial batch checks one more page of sellers or targets one missing retailer. The latter can use two additional provider requests.
+Store coverage shows results across variants and the first recorded exclusion for a retailer without a price. Check buttons search Google Shopping with the retailer name and check one new matching listing. These searches depend on indexed listings and do not query retailer inventories directly. When the provider
 returns additional store pages, Check more stores requests one extra page.
 Compare more listings checks additional product listings. Both actions may
 use provider credits. Matching offers are combined by model and variant,

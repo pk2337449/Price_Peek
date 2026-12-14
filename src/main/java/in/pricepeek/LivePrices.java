@@ -69,7 +69,13 @@ class LivePrices {
     record Choice(String id,String title,String thumbnail) {}
     record Offer(String store,String title,String link,BigDecimal price,BigDecimal shipping,
                  BigDecimal total,String discount,String variant,boolean confirmStock) {}
-    record Comparison(String title,Instant checked,List<Offer> offers,int page,boolean moreStores) {}
+    record Comparison(String title,Instant checked,List<Offer> offers,int page,boolean moreStores,
+                      Map<String,String> exclusions) {
+        Comparison(String title,Instant checked,List<Offer> offers,int page,boolean moreStores) {
+            this(title,checked,offers,page,moreStores,Map.of());
+        }
+    }
+    private static final Set<String> TARGETS=Set.of("Amazon","Flipkart","Croma","Reliance Digital","Myntra");
     private final Map<String,String> cursors=new HashMap<>();
     private record Selection(String token,String title,String query,String batch,Instant expires) {}
     private final Map<String,Selection> choices = new LinkedHashMap<>();
@@ -105,6 +111,7 @@ class LivePrices {
 
     static String normalize(String query) {
         return query.strip()
+                .replaceAll("(?i)\\b(moto(?:rola)?)\\s+([ge])[ -]+(?=\\d)","$1 $2")
                 .replaceAll("(?i)\\b(\\d{1,2})\\s*[/+]\\s*(?=\\d{2,4}\\s*gb\\b)","$1GB + ")
                 .replaceAll("(?i)\\b(\\d{1,2})\\s*gb\\s*ram\\b","$1GB RAM")
                 .replaceAll("(?i)\\b(\\d{1,2})\\s*gb\\s*[/+]\\s*(?=\\d{2,4}\\s*gb\\b)","$1GB + ")
@@ -122,7 +129,7 @@ class LivePrices {
     @PostMapping(value="/search",consumes="application/json")
     List<Choice> searchForShopper(@RequestBody Map<String,String> body,jakarta.servlet.http.HttpSession session) {
         List<Choice> results=search(body);
-        tracking.rememberSearch(body.get("query"),session);
+        if(body.getOrDefault("store","").isEmpty()) tracking.rememberSearch(body.get("query"),session);
         return results;
     }
 
@@ -130,22 +137,35 @@ class LivePrices {
         String q=body.get("query");
         if (q==null || q.isBlank() || q.length()>160) throw new ResponseStatusException(BAD_REQUEST);
         String query=normalize(q);
-        String key=query.toLowerCase(Locale.ROOT).replaceAll("\\s+"," ").replaceAll("\\bbud\\b","buds");
+        String target=body.getOrDefault("store","");
+        if (target==null || !target.isEmpty() && !TARGETS.contains(target)) throw new ResponseStatusException(BAD_REQUEST);
+        String key=target+"|"+query.toLowerCase(Locale.ROOT).replaceAll("\\s+"," ").replaceAll("\\bbud\\b","buds");
         searches.values().removeIf(r->r.checked().plusSeconds(300).isBefore(Instant.now()));
         SearchResult previous=Boolean.parseBoolean(body.get("fresh")) ? null : searches.get(key);
         if(previous!=null && previous.choices().stream().allMatch(c->choices.containsKey(c.id())))
             return previous.choices();
-        JsonNode results=provider.fetch("google_shopping","q",query).path("shopping_results");
+        JsonNode results=provider.fetch("google_shopping","q",target.isEmpty()?query:query+" "+target).path("shopping_results");
         List<Choice> list=new ArrayList<>();
         Set<String> tokens=new HashSet<>();
         Set<String> preferred=new HashSet<>();
         var requested=variants(query);
         String batch=UUID.randomUUID().toString();
         for (JsonNode n : results) {
+            String source=Retailers.nameOf(n.path("source").asText(""));
+            if (!target.isEmpty() && !target.equals(source)) continue;
             String token=n.path("immersive_product_page_token").asText("");
             String title=n.path("title").asText("");
             if (token.isBlank() || title.isBlank() || !ProductModel.matchesQuery(query,title)) continue;
             if (INSTALLMENT.matcher(title).find() || !matchesCondition(requested,variants(title)) || !tokens.add(token)) continue;
+            if (!target.isEmpty() && !Boolean.parseBoolean(body.get("fresh"))) {
+                var existing=choices.entrySet().stream().filter(e->e.getValue().token().equals(token)
+                        && e.getValue().query().equals(query) && e.getValue().expires().isAfter(Instant.now())).findFirst();
+                if(existing.isPresent()){
+                    list.add(new Choice(existing.get().getKey(),title,""));
+                    preferred.add(existing.get().getKey());
+                    continue;
+                }
+            }
             if (choices.size()>=300) {
                 String oldest=choices.keySet().iterator().next();
                 choices.remove(oldest);
@@ -154,7 +174,7 @@ class LivePrices {
             }
             String id=UUID.randomUUID().toString();
             choices.put(id,new Selection(token,title,query,batch,Instant.now().plusSeconds(1800)));
-            if(Retailers.recognized(n.path("source").asText(""))) preferred.add(id);
+            if(!source.isEmpty()) preferred.add(id);
             String thumbnail=n.path("thumbnail").asText("");
             list.add(new Choice(id,title,
                     thumbnail.startsWith("https://") ? thumbnail : ""));
@@ -173,7 +193,7 @@ class LivePrices {
         var ordered=new ArrayList<Choice>();
         for(var c:list) if(titles.add(c.title().toLowerCase(Locale.ROOT))) ordered.add(c);
         for(var c:list) if(!ordered.contains(c)) ordered.add(c);
-        list=ordered.stream().limit(12).toList();
+        list=ordered.stream().limit(24).toList();
         if(searches.size()>=100) searches.remove(searches.keySet().iterator().next());
         searches.put(key,new SearchResult(Instant.now(),List.copyOf(list)));
         return list;
@@ -218,8 +238,10 @@ class LivePrices {
             offers.addAll(previous.offers());
             for(Offer offer:offers) links.add(offer.link());
         }
+        var exclusions=new LinkedHashMap<String,String>();
+        if(previous!=null) exclusions.putAll(previous.exclusions());
         for (JsonNode n:product.path("stores")) {
-            Offer offer=parse(n,choice.title(),choice.query());
+            Offer offer=parse(n,choice.title(),choice.query(),exclusions);
             if (offer!=null && links.add(offer.link())) offers.add(offer);
         }
         offers.sort(Comparator.comparing(Offer::total,Comparator.nullsLast(BigDecimal::compareTo))
@@ -229,7 +251,7 @@ class LivePrices {
         cursors.put(id,next);
         var result=new Comparison(previous==null?ProductModel.canonical(title):previous.title(),
                 previous==null?Instant.now():previous.checked(),List.copyOf(offers),
-                previous==null?1:previous.page()+1,!next.isBlank());
+                previous==null?1:previous.page()+1,!next.isBlank(),Map.copyOf(exclusions));
         if(tracking!=null) {
             long refresh=Duration.between(choice.expires().minusSeconds(1800),result.checked()).toSeconds()/300;
             tracking.recordPrices(choice.batch()+"/"+refresh,result);
@@ -299,6 +321,18 @@ class LivePrices {
     }
 
     static Offer parse(JsonNode n,String selected,String query) {
+        return parse(n,selected,query,null);
+    }
+
+    private static Offer exclude(Map<String,String> reasons,JsonNode row,String reason) {
+        if(reasons!=null) {
+            String store=Retailers.nameOf(row.path("name").asText(""));
+            if(TARGETS.contains(store)) reasons.putIfAbsent(store,reason);
+        }
+        return null;
+    }
+
+    private static Offer parse(JsonNode n,String selected,String query,Map<String,String> exclusions) {
         var required=variants(selected);
         var requested=variants(query);
         required.addAll(requested);
@@ -314,33 +348,37 @@ class LivePrices {
             if(required.contains(network) && !actual.contains("4g") && !actual.contains("5g")
                     && !requested.contains(network)) required.remove(network);
         }
-        if (!actual.containsAll(required)) return null;
+        if (!actual.containsAll(required)) return exclude(exclusions,n,"Variant details missing or different");
         // An unspecified colour or capacity is allowed only in a separate group.
         for (String term : actual) {
-            if (!required.contains(term) && Set.of("used","refab","renewed","refurbished","pre-owned","mini","pro","max","plus","ultra","lite").contains(term)) return null;
+            if (!required.contains(term) && Set.of("used","refab","renewed","refurbished","pre-owned","mini","pro","max","plus","ultra","lite").contains(term)) return exclude(exclusions,n,"Different edition or condition");
         }
-        if (INSTALLMENT.matcher(title).find() || !matchesCondition(requested,actual)) return null;
+        if (INSTALLMENT.matcher(title).find() || !matchesCondition(requested,actual)) return exclude(exclusions,n,"Installment or condition mismatch");
         String store=n.path("name").asText("");
         String priceText=n.path("price").asText("");
         BigDecimal price=amount(n.path("extracted_price"));
         BigDecimal listed=rupees(priceText);
-        if(listed!=null && price!=null && listed.compareTo(price)!=0)return null;
+        if(listed!=null && price!=null && listed.compareTo(price)!=0)return exclude(exclusions,n,"Conflicting prices");
         if(price==null)price=listed;
         if(title.matches("(?is).*\\b(?:superb grade|super grade|open box|second hand|preowned|unboxed)\\b.*")
-                && Collections.disjoint(requested,USED_CONDITIONS))return null;
+                && Collections.disjoint(requested,USED_CONDITIONS))return exclude(exclusions,n,"Condition mismatch");
         if(!n.path("in_stock").asBoolean(true) ||
-                n.path("availability").asText("").matches("(?i).*(out of stock|sold out|unavailable).*"))return null;
-        if (store.isBlank() || title.isBlank() || price==null || price.signum()==0
-                || !(priceText.contains("₹") || priceText.contains("INR"))
-                || !ProductModel.matchesQuery(query,title) || !ProductModel.matches(selected,title) || !matchesModel(ProductModel.canonical(selected),title) || !matchesModel(query,title)
-                || n.path("details_and_offers").toString().toLowerCase(Locale.ROOT).contains("out of stock")) return null;
+                n.path("availability").asText("").matches("(?i).*(out of stock|sold out|unavailable).*"))return exclude(exclusions,n,"Out of stock");
+        if (store.isBlank() || title.isBlank()) return exclude(exclusions,n,"Missing retailer or title");
+        if (price==null || price.signum()==0 || !(priceText.contains("₹") || priceText.contains("INR")))
+            return exclude(exclusions,n,"No valid INR price");
+        if (!ProductModel.matchesQuery(query,title) || !ProductModel.matches(selected,title)
+                || !matchesModel(ProductModel.canonical(selected),title) || !matchesModel(query,title))
+            return exclude(exclusions,n,"Product model did not match");
+        if (n.path("details_and_offers").toString().toLowerCase(Locale.ROOT).contains("out of stock"))
+            return exclude(exclusions,n,"Out of stock");
         store=Retailers.match(store,link,title);
-        if (store==null) return null;
+        if (store==null) return exclude(exclusions,n,"Retailer link could not be verified");
         String description=n.path("details_and_offers").toString().toLowerCase(Locale.ROOT);
-        if (description.contains("sold out") || description.contains("unavailable")) return null;
+        if (description.contains("sold out") || description.contains("unavailable")) return exclude(exclusions,n,"Unavailable");
         if (description.matches("(?s).*\\b(refab|refurbished|used|pre-owned|renewed)\\b.*")
-                && Collections.disjoint(requested,USED_CONDITIONS)) return null;
-        if (priceText.matches("(?is).*(?:/\\s*(?:mo|month|day|week)|per\\s+month|\\bemi\\b).*")) return null;
+                && Collections.disjoint(requested,USED_CONDITIONS)) return exclude(exclusions,n,"Condition mismatch");
+        if (priceText.matches("(?is).*(?:/\\s*(?:mo|month|day|week)|per\\s+month|\\bemi\\b).*")) return exclude(exclusions,n,"Installment price only");
         BigDecimal shipping=amount(n.path("shipping_extracted"));
         if (shipping==null) shipping=amount(n.path("extracted_shipping"));
         if(shipping==null)shipping=rupees(n.path("shipping").asText(""));

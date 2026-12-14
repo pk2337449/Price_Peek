@@ -43,14 +43,15 @@ final class ProductModel {
 
     // Use a family and an exact generation, including suffixes like FE and Pro+.
     private static final Pattern FAMILY=Pattern.compile(
-        "(?i)\\b((?:samsung\\s+)?galaxy\\s+[samfz]|samsung\\s+[samfz]|(?:google\\s+)?pixel\\s*|(?:xiaomi\\s+)?redmi\\s+(?:note\\s*)?|poco\\s+[xfmc]|realme\\s+(?:narzo\\s*)?|vivo\\s+[vtyx]|oppo\\s+(?:reno|[af])|nothing\\s+phone\\s*|oneplus\\s+nord\\s+(?:ce\\s*)?)"
-        +"[ -]*\\(?(\\d{1,3}[a-z]?)\\)?(?:\\s*(pro\\s*plus|pro\\s*max|pro\\s*xl|pro|ultra|lite|plus|fe|xl))?\\b");
+        "(?i)\\b((?:motorola\\s+)?moto\\s+[ge]|motorola\\s+[ge]|(?:samsung\\s+)?galaxy\\s+[samfz]|samsung\\s+[samfz]|(?:google\\s+)?pixel\\s*|(?:xiaomi\\s+)?redmi\\s+(?:note\\s*)?|poco\\s+[xfmc]|realme\\s+(?:narzo\\s*)?|vivo\\s+[vtyx]|oppo\\s+(?:reno|[af])|nothing\\s+phone\\s*|oneplus\\s+nord\\s+(?:ce\\s*)?)"
+        +"[ -]*\\(?(\\d{1,3}[a-z]?)\\)?(?:\\s*(pro\\s*plus|pro\\s*max|pro\\s*xl|power|play|pro|ultra|lite|plus|fe|xl))?\\b");
 
     private static String family(String title) {
         var m=FAMILY.matcher(title.replaceAll("(?i)(\\d|pro)\\+($|\\s)","$1 Plus$2"));
         if(!m.find()) return null;
         String name=m.group(1).strip().toLowerCase(Locale.ROOT)
                 .replaceFirst("^(samsung |google |xiaomi )","").replaceFirst("^([samfz])$","galaxy $1");
+        name=name.replaceFirst("^motorola (?:moto )?","moto ").replaceAll("^moto +","moto ");
         String edition=m.group(3)==null?"":" "+m.group(3).toLowerCase(Locale.ROOT).replaceAll("\\s+"," ");
         return name+(name.matches(".* [a-z]$")?"":" ")+m.group(2).toLowerCase(Locale.ROOT)+edition;
     }
@@ -62,6 +63,11 @@ final class ProductModel {
     }
 
     static boolean matchesQuery(String query,String title) {
+        // A broad Moto search can discover editions, but comparisons still require identical models.
+        String requested=family(query), candidateFamily=family(title);
+        if(requested!=null && requested.startsWith("moto ") && candidateFamily!=null &&
+                (candidateFamily.equals(requested+" power") || candidateFamily.equals(requested+" play")))
+            return part(query).equals(part(title));
         if(!matches(query,title)) return false;
         if(onePlusPhone(query)!=null || family(query)!=null || PHONE.matcher(query).find()
                 || (buds(query)!=null && isOnePlus(query))) return true;
