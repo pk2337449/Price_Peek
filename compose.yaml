@@ -1,0 +1,14 @@
+services:
+  pricepeek:
+    build: .
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - pricepeek-data:/data
+    environment:
+      SERPAPI_KEY: ${SERPAPI_KEY:?Set SERPAPI_KEY on the host}
+      PRICEPEEK_MAIL_USER: ${PRICEPEEK_MAIL_USER:-}
+      PRICEPEEK_MAIL_PASSWORD: ${PRICEPEEK_MAIL_PASSWORD:-}
+    restart: unless-stopped
+volumes:
+  pricepeek-data:

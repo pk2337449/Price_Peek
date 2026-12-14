@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f8f7f1;color:#103c35;font:15px/1.5 system-ui,sans-serif}
+header{background:white;border-bottom:1px solid #e0e5dc}
+nav,footer,.identity{display:flex;align-items:center;gap:16px;justify-content:space-between}
+nav{width:min(1180px,92%);margin:auto;height:74px}
+a{color:#00584f;font-weight:650;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-size:24px;letter-spacing:-1px;color:#103c35;font-weight:850}
+.brand span{color:#007565}
+main{max-width:570px;margin:clamp(18px,5vw,65px) auto;padding:0 16px}
+section{background:white;border:1px solid #e0e5dc;border-radius:22px;overflow:hidden;box-shadow:0 8px 24px #00392f0a}
+.identity{background:#004b43;color:white;justify-content:flex-start;padding:26px;overflow-wrap:anywhere}
+#avatar{background:#cef68f;color:#103c35;flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;font-size:21px;font-weight:750}
+h1,p{margin:0}
+h1{font-size:25px;letter-spacing:-.7px}
+#email{color:#e2f4ed}
+form{display:grid;gap:16px;padding:24px}
+label{font-weight:600}
+input,button{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid #cbdad6;background:white}
+input{width:100%;margin-top:5px;font-weight:400}
+button{color:#00584f;cursor:pointer;font-weight:650}
+.primary{background:#00584f;color:white}
+button:hover{filter:brightness(.93)}
+footer{padding:16px 24px;border-top:1px solid #e0e5dc}
+#logout{margin-left:auto}
+small{color:#526b65}
+output:empty{display:none}
+#recent{margin:0 18px 20px;background:#f5f9f6;border-radius:15px;padding:16px}
+.recentHead,#recentList>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.recentHead h2{font-size:20px;margin:0}
+#recent button{font-size:13px;padding:8px 10px;flex:none}
+#recentList{margin-top:12px;max-height:310px;overflow:auto}
+#recentList>div{border-top:1px solid #dae6df;padding:10px 0}
+#recentList a{overflow-wrap:anywhere;min-width:0;flex:1}
+#recentList small{display:block;font-weight:400}
+#recentStatus:not(:empty){margin-top:8px;color:#00584f}

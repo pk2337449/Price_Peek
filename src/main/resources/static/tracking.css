@@ -1,0 +1,24 @@
+#priceNotice,.hit{background:#e4f7da;color:#00584f;padding:12px;border-radius:12px;font-weight:650}
+#priceNotice{display:block;margin:14px 0;overflow-wrap:anywhere}
+#priceNotice[hidden]{display:none}
+#priceTracking,#alerts{padding:16px;background:#f5f9f6;border-radius:15px;overflow-wrap:anywhere}
+#alerts{margin:0 18px 20px}
+#alerts h2,#priceTracking h3{margin:0 0 8px}
+.metrics,.trendDates{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.metrics div{color:#506561;font-size:13px}
+.metrics b{display:block;color:#00584f;font-size:18px}
+.trend svg{display:block;width:100%;height:auto;background:linear-gradient(white,#e1f6ef);margin:12px 0 4px}
+.trend summary{cursor:pointer;color:#00584f;margin:10px 0}
+form.targetForm{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;background:transparent}
+.targetForm label{flex:1;min-width:130px;font-size:14px}
+.targetForm input{background:white;color:#103c35;box-sizing:border-box;width:100%;display:block}
+.targetForm button{padding:12px;font-size:14px}
+#priceTracking output,#alertList output{display:block;color:#00584f;font-weight:600;margin-top:8px}
+.targetForm output:empty{display:none!important}
+.alertRow{border-top:1px solid #dae6df;margin-top:14px;padding-bottom:10px}
+.alertRow p{margin:8px 0;font-size:14px}
+#wishlist{padding:16px;background:#f5f9f6;border-radius:15px;margin:0 18px 20px;overflow-wrap:anywhere}
+#wishlist h2{margin:0 0 8px}
+.wishActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.wishActions small:empty{display:none}
+.wishActions button[aria-pressed=true]{color:#00584f;background:#e4f7da}

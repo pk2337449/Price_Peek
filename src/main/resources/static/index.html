@@ -1,0 +1,212 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/theme.js"></script>
+<title>PricePeek India | Compare prices</title>
+<link rel="stylesheet" href="/tracking.css?v=2">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#102f2c;font:15px system-ui,sans-serif;background:#f8f7f1}button,input,select{font:inherit;color:inherit}button,select,a{cursor:pointer}button,a,select{background:white;border:1px solid #d8e2dc;border-radius:12px;padding:11px 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px}button:hover,a:hover{border-color:#007463;color:#006254}svg{width:20px;height:20px;flex-shrink:0;vertical-align:middle}header{background:white}main,nav{width:min(1180px,92%);margin:auto}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}nav{height:74px}.brand{font-size:25px;letter-spacing:-1px;border:none;padding:0;gap:0;font-weight:800}.brand svg{width:36px;height:36px;background:#007565;color:white;border-radius:11px;padding:6px;margin-right:9px}span{color:#007565}section{
+  background:linear-gradient(115deg,#003e38,#006458);
+  color:white;position:relative;overflow:hidden;
+}
+.hero{width:min(1180px,92%);margin:auto;position:relative;padding:48px 0}
+.hero-copy{position:relative;z-index:1;width:65%}
+h1{font-size:clamp(35px,4vw,56px);line-height:1.08;letter-spacing:-.055em;margin:0}
+h1 span{color:#cefa80}
+p,small{color:#546965}
+section p{color:#d2e8df;font-size:17px;margin:14px 0 26px}
+.showcase{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:28%;aspect-ratio:1;display:grid;place-items:center}
+.showcase:before,.showcase:after{content:"";position:absolute;border-radius:50%}
+.showcase:before{width:70%;height:70%;background:#d2f887;box-shadow:0 0 0 22px #d2f88712,0 0 0 44px #d2f8870b}
+.showcase:after{width:125%;height:45%;border:1px solid #eaffbc80;transform:rotate(-25deg)}
+.showcase img{position:absolute;z-index:1;width:96%;height:96%;object-fit:contain;transform:rotate(-13deg);filter:drop-shadow(0 16px 10px #002b2860);margin:0}
+.showcase b{position:absolute;right:1%;top:19%;color:#ffda89;font-size:36px}
+.showcase b:last-child{top:65%;left:-4%;font-size:27px}
+form{display:flex;align-items:center;max-width:660px;margin:0;background:white;box-shadow:0 7px 24px #001b1750;border:1px solid #fff;border-radius:17px;padding:8px 8px 8px 20px;color:#506561}input{flex:1;width:0;border:none;outline:none;padding:10px 12px;color:#102f2c;font-size:16px}form:focus-within{outline:2px solid #39a791}.primary,.active,.primary:hover,.active:hover{background:#00584f;color:white;border-color:transparent}form button{padding:15px 27px;font-size:16px}#categories{display:flex;overflow:auto;gap:10px;padding:29px 0 16px}#categories button{white-space:nowrap;border-radius:25px;padding:10px 18px}h2{letter-spacing:-.7px;font-size:25px;margin:16px 0}select{font-size:13px;padding:10px}#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:19px;margin:12px 0 35px}article{background:white;border:1px solid #e0e5dc;border-radius:19px;padding:16px;position:relative;min-width:0;box-shadow:0 3px 8px #122f2810}img{display:block;width:100%;height:185px;object-fit:contain;margin:0 auto 16px;padding:19px 8px 6px;border-radius:13px;background:#f4f5f0}article button:first-child{position:absolute;right:13px;top:13px;border-radius:50%;padding:8px}em{position:absolute;background:#dff7c0;color:#18513b;padding:6px 9px;border-radius:7px;font: bold 12px Arial}h3{font-size:17px;margin:9px 0;letter-spacing:-.4px}strong{font-size:23px;letter-spacing:-.6px}article .row{margin:18px 0 14px}article button:last-child{width:100%;background:#00584f;color:#ffffff;border:1px solid transparent}article button:last-child:hover{border-color:#00342f}dialog{width:min(490px,94%);border:none;border-radius:20px;color:inherit;padding:24px}dialog::backdrop{background:#082e29aa}dialog .row{padding:11px 0;border-bottom:1px solid #eee}a{color:#006358}footer{padding:20px 0 45px;color:#516661}#links{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:950px){#grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:730px){#grid{grid-template-columns:repeat(2,1fr);gap:10px}article{padding:10px}img{height:136px;margin-top:29px}article .row{align-items:start;flex-direction:column;gap:4px}strong{font-size:19px}h3{font-size:15px;min-height:36px}h2{font-size:20px}section{padding:32px 4%}section p{font-size:15px;line-height:1.5}form button{padding:12px}form{padding-left:10px}article button:last-child{padding:10px 3px;font-size:13px}nav{height:64px}#categories{padding:18px 0 7px}select{max-width:124px}}
+
+[hidden]{display:none!important}
+dialog form{display:grid;padding:0;box-shadow:none;border:none;gap:14px;margin:15px 0}
+dialog input,dialog select{width:100%;max-width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin-top:5px}
+dialog input:focus{outline:2px solid #007463}
+@media(max-width:500px){nav button{padding:9px;font-size:12px}.brand{font-size:18px}.brand svg{width:28px;height:28px;margin-right:4px}#saved svg{display:none}}
+@media(min-width:731px){#categories{flex-wrap:wrap;gap:8px}#categories button{padding:10px 14px}}
+
+section form button.primary{background:#cbf780;color:#103c35}
+section form button.primary:hover{background:#dcffa1}
+article{display:flex;flex-direction:column}
+article h3{margin:0 0 5px}
+article>small{margin-bottom:auto}
+article em{top:12px;left:12px}
+article .row{border-top:1px solid #e8ede6;padding-top:12px}
+article button:last-child:hover, #account:hover{background:#003f38}
+article button[aria-pressed=true]{color:#00584f}
+#categories button{font-size:13px}
+#categories .active{background:#103f39}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #eda94a;outline-offset:2px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  article{transition:transform .2s,box-shadow .2s}
+  article:hover{transform:translateY(-4px);box-shadow:0 10px 24px #14362b12}
+}
+@media(max-width:730px){
+  .hero{padding:30px 0}
+  .hero-copy{width:100%}
+  .showcase{display:none}
+  h1{font-size:clamp(32px,7vw,42px)}
+  section p{font-size:15px;margin-bottom:18px}
+  article img{margin:0 0 12px;padding:29px 0 0}
+  article em{left:8px;top:9px;font-size:11px}
+  article button:first-child{right:7px;top:7px;padding:6px}
+  article button:last-child{font-size:12px}
+  article .row{margin:12px 0}
+  #categories{scrollbar-width:thin}
+}
+@media(max-width:370px){#grid{grid-template-columns:1fr}nav .row{gap:4px}nav button{padding:7px}}
+
+
+
+#live{width:min(850px,95vw);padding:24px}
+#live .row{flex-wrap:wrap}
+#liveResults{display:grid;gap:12px}
+#liveResults button{justify-content:space-between;text-align:left}
+.listing{border:1px solid #d8e2dc;padding:16px;border-radius:14px}
+.listing p{margin:7px 0;line-height:1.5}
+#liveStatus{line-height:1.5}
+#liveSearch{margin:0 auto 12px;display:flex;width:100%}
+#liveSearch input{min-width:0}
+#liveOpen{background:#cbf780;color:#073e38}
+#liveResults small{display:block;margin-top:5px}
+#liveResults h3{margin-top:16px}
+@media(max-width:520px){#live{padding:14px}#liveSearch button{padding:10px}#live h2{font-size:18px}}
+
+#livePage{padding:22px 0}
+#livePage .row{flex-wrap:wrap}
+#liveTitle{overflow-wrap:anywhere}
+#liveCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:18px;margin:20px 0}
+#liveCards article{display:grid;grid-template-columns:100px 1fr;align-content:start;gap:12px;padding:20px;overflow-wrap:anywhere}
+#liveCards img,.livePlaceholder{width:100px;height:110px;object-fit:contain;padding:6px;background:white;margin:0}
+.livePlaceholder{display:grid;place-items:center;color:#00584f;background:#edf6e9;font-size:35px;border-radius:12px}
+#liveCards h3{margin:6px 0;font-size:18px}
+#liveCards strong{display:block;color:#00584f;margin:8px 0 3px}
+#liveCards .prices,#liveCards button{grid-column:1/-1}
+#liveCards a{display:flex;justify-content:space-between;padding:11px 4px;border:0;border-top:1px solid #e0e5dc;border-radius:0;text-align:left}
+#liveCards a:first-child{color:#00584f}
+#liveCards a b{white-space:nowrap}
+#liveCards button{margin-top:auto}
+#liveCards .tag{font-size:11px;background:#dff7c0;color:#18513b;padding:4px 8px;border-radius:8px;font-weight:bold}
+#liveStatus,#detailStatus{line-height:1.5}
+#moreLive{margin:auto;display:block}
+#discovery{padding-top:18px;overflow-wrap:anywhere}
+#discovery h3{margin-bottom:16px}
+#discovery article button{margin-top:auto}
+#discovery .row{flex-wrap:wrap}
+#browseHelp{margin:0 0 22px}
+@media(max-width:480px){.hero form button{font-size:13px;padding:12px 9px}}
+@media(max-width:440px){nav .row{gap:4px}nav button{padding:8px 6px}#signup{font-size:11px}.brand{font-size:16px}.brand svg{width:23px;height:23px}}
+
+#liveCards .bestLabel{display:block;margin-top:12px;color:#02664f;font-weight:700}
+#liveCards .prices>a.lowest{background:#e7f8dc;border-radius:8px;padding:12px 8px}
+#liveCards .prices>b{display:block;margin-bottom:10px}
+.otherStores{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.otherStores small{width:100%;margin-bottom:4px}
+#liveCards .otherStores a,.otherStores a{padding:7px 9px;border:1px solid #c5dad3;background:white;font-size:12px;border-radius:8px}
+
+#variantPanel{background:white;padding:20px;border:1px solid #d8e2dc;border-radius:18px;margin-top:20px}
+#variantFilters{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+#variantFilters label{display:grid;gap:5px;font-size:13px;font-weight:600;flex:1;min-width:130px}
+#variantFilters select{width:100%;max-width:none}
+#variantHint{font-size:13px;color:#49615c}
+#variantRows h4{font-size:15px;margin:18px 0 6px}
+#variantRows button{display:grid;width:100%;grid-template-columns:2fr 1fr 1fr;gap:8px;text-align:left;align-items:center;border:0;border-top:1px solid #e4ede8;border-radius:0;padding:14px 10px;overflow-wrap:anywhere}
+#variantRows button:hover{background:#eff7ef}
+#variantRows strong{text-align:right;font-size:17px;color:#00584f}
+#variantRows small{display:block;font-size:12px;font-weight:400}
+#variantRows button.best{background:#e5f7dd;border-radius:9px}
+@media(max-width:600px){#variantPanel{padding:12px}#variantRows button{grid-template-columns:1fr auto}#variantRows strong{grid-area:1/2/3/3}}
+#moreStores{display:flex;margin:12px auto}
+#liveCards .prices>a b{text-align:right}
+#liveCards .prices>a span small{color:#49615c}
+#liveCards .prices>a small{display:block;font-weight:500;font-size:12px;margin-top:3px}
+#liveCards .savings{color:#00584f;background:#eff8ef;padding:12px;border-radius:10px;font-size:14px;font-weight:600}
+#variantRows button[aria-pressed=true]{box-shadow:inset 4px 0 #007767}
+#resetFields:not([hidden]){display:grid;gap:12px}
+#recovery button:disabled{opacity:.65;cursor:wait}
+#forgot{border:none;background:transparent;padding:6px;color:var(--mint,#00584f)}
+#reviews{margin:24px 0 4px;border-top:1px solid #829e9655;padding-top:16px}
+#reviews textarea{display:block;width:100%;margin-top:6px;border-radius:10px;border:1px solid #829e96;padding:12px;font:inherit;background:var(--surface,white);color:inherit}
+#reviews div p{border-top:1px solid #829e9655;padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<link rel="stylesheet" href="/theme.css">
+<body class="shopPage">
+<header><nav><button class="brand" onclick="resetAll()"><i></i>Price<span>Peek</span></button><div class="row"><button type="button" id="themeToggle" aria-label="Dark mode" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="moon" d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button><button id="signup">Create account</button><button id="saved" hidden></button><button id="account" class="primary">Log in</button></div></nav></header>
+<section><div class="hero"><div class="hero-copy"><h1>Compare prices. <span>Save more.</span></h1><p>Search live prices across Indian shopping apps.</p>
+<form><i></i><input type="search" maxlength="160" placeholder="Try iPhone 15 128GB Black" required aria-label="Search live products"><button class="primary">Search live</button></form></div>
+<div class="showcase" aria-hidden="true"><img src="photos/88.webp" alt=""><b>✦</b><b>✦</b></div>
+</div></section>
+<main>
+<a id="priceNotice" role="status" href="/account/index.html#alerts" hidden></a>
+<div id="discovery">
+<div class="row"><h2 id="browseTitle">Try a live search</h2><button id="home" hidden>All suggestions</button></div>
+<p id="browseHelp">Choose a product to fetch current store prices.</p>
+<div id="grid"></div>
+</div>
+<div id="livePage" hidden>
+<div class="row"><h2 id="liveTitle"></h2><button id="saveQuery">Save search</button></div>
+<p id="liveStatus" role="status"></p>
+<details><summary style="cursor:pointer;color:var(--mint,#00584f);font-weight:600">Which stores are included?</summary>
+<p>Amazon India, Flipkart, Myntra, Croma, Reliance Digital, Vijay Sales, JioMart, Zepto, BigBasket, AJIO and Tata CLiQ. We also include matching brand stores for OnePlus, Apple, Samsung, Nike, Puma and Adidas.</p>
+<p>PricePeek checks the retailer name and website. Marketplace sellers and product authenticity are not independently verified.</p></details>
+<div id="variantPanel" hidden>
+<div class="row"><h3>Lowest price by variant</h3><button id="clearVariants">Clear filters</button></div>
+<div id="variantFilters"></div>
+<p id="variantHint" role="status"></p>
+<div id="variantRows"></div>
+</div>
+<div id="liveCards"></div>
+<button id="moreStores" class="primary" hidden>Check more stores</button>
+<button id="moreLive" hidden>Compare more listings</button>
+</div>
+<footer>PricePeek India · Live listings via SerpApi · Suggested product photos from DummyJSON</footer></main>
+<dialog id="panel">
+<div class="row"><h2 id="heading">Log in</h2><button onclick="$('#panel').close()" aria-label="Close">✕</button></div>
+<p id="loginReason" hidden>Log in or create an account to compare prices. Your search will continue automatically.</p>
+<form id="credentials">
+<label>Gmail address<input type="email" name="email" autocomplete="username" placeholder="you@gmail.com" maxlength="74" required></label>
+<label>PricePeek password<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required></label>
+<label><input id="reveal" style="width:auto" type="checkbox"> Show password</label>
+<small>Use a separate password for PricePeek with at least 8 characters. Never enter your Google password.</small>
+<button class="primary" id="submitAccount">Log in</button>
+<button id="forgot" type="button">Forgot password?</button>
+<button id="switchMode" type="button">Create account</button>
+</form>
+<form id="recovery" hidden>
+<label>Registered Gmail address<input type="email" name="email" autocomplete="username" maxlength="74" required></label>
+<small id="resetHelp">We’ll email you a six-digit code to reset your PricePeek password.</small>
+<div id="resetFields" hidden>
+<label>Verification code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required disabled></label>
+<label>New PricePeek password<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required disabled></label>
+<label>Confirm new password<input type="password" name="confirmation" autocomplete="new-password" minlength="8" maxlength="128" required disabled></label>
+<small>Use at least 8 characters. Choose a password different from your Gmail password.</small>
+</div>
+<button class="primary" id="resetSubmit">Send code</button>
+<button type="button" id="resend" hidden>Resend code</button>
+<button type="button" id="backLogin">Back to login</button>
+</form>
+<div id="profile" hidden>
+<a id="dashboard" href="/admin.html" hidden>Open admin dashboard →</a><form id="editor" hidden>
+<label>Product<select id="product"></select></label>
+<label>Store<select id="store"></select></label>
+<label>Price in rupees<input type="number" id="price" min="1" max="2147483647" required></label>
+<button class="primary">Update price</button>
+</form>
+<button id="logout">Log out</button>
+</div>
+<p id="notice" role="status"></p>
+</dialog>
+<dialog id="live">
+<div class="row"><h2>Live prices · India</h2><button id="closeLive" aria-label="Close">✕</button></div>
+<p id="detailStatus"></p>
+<div id="wishBar" class="wishActions"></div>
+<div id="priceTracking"></div>
+<div id="liveResults"></div>
+<div id="reviews"></div>
+</dialog>
+<script src="/tracking.js?v=2"></script><script src="/shop.js?v=9"></script><script src="/reviews.js"></script><script src="/live.js?v=16"></script></html>

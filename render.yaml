@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: pricepeek-india
+    runtime: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: SERVER_SERVLET_SESSION_COOKIE_SECURE
+        value: "true"
+      - key: SERPAPI_KEY
+        sync: false
